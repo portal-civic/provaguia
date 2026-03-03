@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Living History — Guía IA & Patrimonio Cultural</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #f0e8d8;
+    --terracotta: #c0623a;
+    --deep: #1a1410;
+    --warm: #8b6f52;
+    --gold: #c9a84c;
+    --light: #f7f3ec;
+    --teal: #2d6b6e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--sand);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(26,20,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex; gap: 1.8rem; list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(240,232,216,0.5);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 6rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 30%, rgba(192,98,58,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 20% 80%, rgba(45,107,110,0.15) 0%, transparent 55%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, rgba(26,20,16,1) 60%, rgba(26,20,16,0.5) 100%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift { from { transform: translate(0,0); } to { transform: translate(60px, 60px); } }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s ease forwards;
+  }
+  .hero h1 {
+    font-size: clamp(3.5rem, 9vw, 9rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s ease forwards;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--terracotta);
+  }
+  .hero-sub {
+    max-width: 480px;
+    margin-top: 2rem;
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: rgba(240,232,216,0.65);
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 1s 0.8s ease forwards;
+  }
+  .hero-scroll {
+    margin-top: 3rem;
+    display: flex; align-items: center; gap: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: rgba(240,232,216,0.35);
+    opacity: 0;
+    animation: fadeUp 1s 1.2s ease forwards;
+  }
+  .scroll-line {
+    width: 60px; height: 1px;
+    background: rgba(240,232,216,0.2);
+    position: relative; overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute; left: -100%; top: 0;
+    width: 100%; height: 100%;
+    background: var(--gold);
+    animation: slideRight 2s 1.5s ease infinite;
+  }
+  @keyframes slideRight { 0%{left:-100%} 50%{left:100%} 100%{left:100%} }
+
+  .hero-partners {
+    position: absolute; bottom: 3rem; right: 3rem;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem;
+    opacity: 0;
+    animation: fadeUp 1s 1s ease forwards;
+  }
+  .partner-flag {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: rgba(240,232,216,0.4);
+  }
+  .flag-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--warm);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  .section {
+    padding: 8rem 3rem;
+    position: relative;
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.7s ease;
+  }
+  .section-num.visible { opacity: 1; transform: translateY(0); }
+  .section h2 {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s 0.1s ease;
+  }
+  .section h2.visible { opacity: 1; transform: translateY(0); }
+  .section p, .section li {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: rgba(240,232,216,0.75);
+    max-width: 680px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s 0.2s ease;
+  }
+  .section p.visible, .section li.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── INTRO / ALT BG ── */
+  .section-light {
+    background: var(--light);
+    color: var(--deep);
+  }
+  .section-light .section-num { color: var(--terracotta); }
+  .section-light h2, .section-light p, .section-light li { color: var(--deep); }
+  .section-light p, .section-light li { color: rgba(26,20,16,0.7); }
+
+  .section-teal {
+    background: var(--teal);
+  }
+  .section-teal .section-num { color: var(--gold); }
+
+  /* ── INTRO COLUMNS ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+    margin-top: 2rem;
+  }
+  @media(max-width:768px){ .two-col{grid-template-columns:1fr;} }
+
+  /* ── TOOLS GRID ── */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .tool-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 4px;
+    padding: 2rem 1.5rem;
+    opacity: 0;
+    transform: translateY(30px) scale(0.97);
+    transition: all 0.7s ease;
+  }
+  .tool-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .tool-card:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(201,168,76,0.4);
+    transform: translateY(-4px) scale(1.01);
+  }
+  .tool-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .tool-card h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    color: var(--sand);
+  }
+  .tool-card p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(240,232,216,0.6);
+    max-width: 100%;
+  }
+
+  /* ── 7 STEPS ── */
+  .steps-container {
+    margin-top: 3rem;
+    position: relative;
+  }
+  .steps-line {
+    position: absolute;
+    left: 2.5rem;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: rgba(201,168,76,0.2);
+  }
+  .steps-line-fill {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    background: var(--gold);
+    height: 0%;
+    transition: height 0.1s linear;
+  }
+  .step {
+    display: flex; gap: 3rem;
+    padding: 2.5rem 0 2.5rem 6rem;
+    position: relative;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.7s ease;
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+  }
+  .step.visible { opacity: 1; transform: translateX(0); }
+  .step-dot {
+    position: absolute;
+    left: 1.85rem;
+    top: 2.9rem;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--deep);
+    border: 2px solid rgba(201,168,76,0.4);
+    transition: all 0.5s;
+  }
+  .step.visible .step-dot {
+    background: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(201,168,76,0.5);
+  }
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 2rem;
+    font-weight: 500;
+    color: rgba(201,168,76,0.25);
+    min-width: 2rem;
+    line-height: 1;
+  }
+  .step-content h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    color: var(--sand);
+  }
+  .step-content p {
+    font-size: 1rem;
+    color: rgba(240,232,216,0.65);
+    max-width: 560px;
+  }
+
+  /* ── IMPACT STATS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .stat-card {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background: rgba(192,98,58,0.12);
+    border: 1px solid rgba(192,98,58,0.25);
+    border-radius: 4px;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 0.6s ease;
+  }
+  .stat-card.visible { opacity: 1; transform: scale(1); }
+  .stat-num {
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--terracotta);
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: rgba(240,232,216,0.5);
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    display: block;
+  }
+
+  /* ── TIPS ── */
+  .tips-list {
+    margin-top: 2rem;
+    list-style: none;
+    max-width: 700px;
+  }
+  .tips-list li {
+    padding: 1.2rem 0;
+    border-bottom: 1px solid rgba(240,232,216,0.1);
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s ease;
+    max-width: 100%;
+  }
+  .tips-list li.visible { opacity: 1; transform: translateX(0); }
+  .tip-icon {
+    color: var(--gold);
+    font-size: 1.2rem;
+    min-width: 1.5rem;
+    margin-top: 0.1rem;
+  }
+
+  /* ── RESOURCES ── */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-top: 2.5rem;
+  }
+  .resource-item {
+    padding: 1.5rem;
+    border: 1px solid rgba(45,107,110,0.3);
+    border-radius: 4px;
+    background: rgba(45,107,110,0.08);
+    display: flex; gap: 1rem; align-items: flex-start;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+    text-decoration: none;
+    color: inherit;
+  }
+  .resource-item.visible { opacity: 1; transform: translateY(0); }
+  .resource-item:hover { background: rgba(45,107,110,0.18); border-color: rgba(45,107,110,0.6); }
+  .resource-icon { font-size: 1.5rem; min-width: 1.5rem; }
+  .resource-item h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .resource-item p { font-size: 0.9rem; color: rgba(240,232,216,0.6); max-width: 100%; }
+
+  /* ── QUOTE/FOOTER ── */
+  .quote-section {
+    background: var(--terracotta);
+    padding: 8rem 3rem;
+    text-align: center;
+  }
+  .quote-section blockquote {
+    font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.4;
+    max-width: 800px;
+    margin: 0 auto 2rem;
+    color: rgba(247,243,236,0.95);
+    opacity: 0;
+    transform: scale(0.97);
+    transition: all 1s ease;
+  }
+  .quote-section blockquote.visible { opacity: 1; transform: scale(1); }
+  .quote-credit {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: rgba(247,243,236,0.5);
+    text-transform: uppercase;
+  }
+
+  footer {
+    padding: 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(240,232,216,0.1);
+    flex-wrap: wrap; gap: 1rem;
+  }
+  footer span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(240,232,216,0.3);
+    letter-spacing: 0.1em;
+  }
+  .erasmus-badge {
+    display: flex; align-items: center; gap: 0.8rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: rgba(240,232,216,0.35);
+    letter-spacing: 0.1em;
+  }
+  .erasmus-star {
+    color: var(--gold);
+    font-size: 1rem;
+    display: flex; gap: 0.2rem;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    position: fixed; top: 0; left: 0;
+    height: 2px;
+    background: var(--gold);
+    width: 0%;
+    z-index: 200;
+    transition: width 0.1s linear;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<nav>
+  <div class="nav-logo">Living History · Erasmus+</div>
+  <ul class="nav-links">
+    <li><a href="#intro">Intro</a></li>
+    <li><a href="#herramientas">IA & Patrimonio</a></li>
+    <li><a href="#metodologia">7 Fases</a></li>
+    <li><a href="#impacto">Impacto</a></li>
+    <li><a href="#consejos">Consejos</a></li>
+    <li><a href="#recursos">Recursos</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">Erasmus+ · 2025-1-IT02-KA210-ADU-000350934</div>
+  <h1>Living<br><em>History</em></h1>
+  <p class="hero-sub">Inteligencia Artificial para redescubrir el patrimonio cultural local. Una guía práctica replicable para municipios, instituciones culturales y educativas.</p>
+  <div class="hero-scroll">
+    <div class="scroll-line"><div></div></div>
+    Desplaza para explorar
+  </div>
+  <div class="hero-partners">
+    <div class="partner-flag"><div class="flag-dot" style="background:#c0623a"></div> MOLFETTA · ITALIA</div>
+    <div class="partner-flag"><div class="flag-dot" style="background:#c9a84c"></div> ALTEA · ESPAÑA</div>
+    <div class="partner-flag"><div class="flag-dot" style="background:#2d6b6e"></div> KARDITSA · GRECIA</div>
+  </div>
+</section>
+
+<!-- 1. INTRO -->
+<section class="section" id="intro">
+  <div class="section-num observe">01 — Introducción</div>
+  <h2 class="observe">La memoria cultural<br>en la era de la <em>IA</em></h2>
+  <div class="two-col">
+    <div>
+      <p class="observe">La inteligencia artificial está transformando la forma en que comprendemos, transmitimos y preservamos el patrimonio cultural. El proyecto europeo <strong style="color:var(--gold)">Living History</strong>, cofinanciado por Erasmus+, utiliza herramientas digitales avanzadas para dar nueva vida a la historia local.</p>
+      <p class="observe" style="margin-top:1.5rem">Desde Altea (España), en colaboración con Karditsa (Grecia) y Molfetta (Italia), desarrollamos una metodología replicable para que cualquier comunidad pueda mapear, digitalizar y comunicar su patrimonio.</p>
+    </div>
+    <div>
+      <p class="observe"><strong style="color:var(--sand)">Los objetivos principales:</strong></p>
+      <ul style="list-style:none; margin-top:1rem;">
+        <li class="observe" style="padding:0.8rem 0; border-bottom:1px solid rgba(201,168,76,0.1); display:flex; gap:1rem;"><span style="color:var(--gold)">→</span> Promover el patrimonio cultural local con IA y realidad aumentada</li>
+        <li class="observe" style="padding:0.8rem 0; border-bottom:1px solid rgba(201,168,76,0.1); display:flex; gap:1rem;"><span style="color:var(--gold)">→</span> Formar a adultos y docentes en el uso de IA</li>
+        <li class="observe" style="padding:0.8rem 0; border-bottom:1px solid rgba(201,168,76,0.1); display:flex; gap:1rem;"><span style="color:var(--gold)">→</span> Impulsar el aprendizaje intergeneracional</li>
+        <li class="observe" style="padding:0.8rem 0; display:flex; gap:1rem;"><span style="color:var(--gold)">→</span> Desarrollar metodología transferible a cualquier territorio europeo</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2. HERRAMIENTAS -->
+<section class="section section-light" id="herramientas">
+  <div class="section-num observe">02 — IA & Patrimonio</div>
+  <h2 class="observe">Cómo utiliza la IA<br>el patrimonio cultural</h2>
+  <p class="observe" style="color:rgba(26,20,16,0.65); max-width:600px">La IA permite transformar datos históricos en experiencias vivas. Desde chatbots históricos hasta recorridos virtuales con realidad aumentada, las posibilidades son múltiples.</p>
+
+  <div class="tools-grid">
+    <div class="tool-card observe" style="background:rgba(26,20,16,0.05); border-color:rgba(192,98,58,0.25);">
+      <span class="tool-icon">🏛️</span>
+      <h3 style="color:var(--deep)">Chatbots históricos</h3>
+      <p style="color:rgba(26,20,16,0.6)">Los visitantes conversan con personajes históricos como "El Guerrero de la Estela Ibérica", recreados con IA.</p>
+    </div>
+    <div class="tool-card observe" style="background:rgba(26,20,16,0.05); border-color:rgba(192,98,58,0.25);">
+      <span class="tool-icon">📸</span>
+      <h3 style="color:var(--deep)">Análisis de archivos</h3>
+      <p style="color:rgba(26,20,16,0.6)">La IA reconoce lugares en fotografías antiguas y las vincula automáticamente a relatos orales y testimonios.</p>
+    </div>
+    <div class="tool-card observe" style="background:rgba(26,20,16,0.05); border-color:rgba(192,98,58,0.25);">
+      <span class="tool-icon">📱</span>
+      <h3 style="color:var(--deep)">Rutas con QR</h3>
+      <p style="color:rgba(26,20,16,0.6)">Los usuarios escanean un punto del municipio y acceden a un avatar que narra la historia del lugar en tiempo real.</p>
+    </div>
+    <div class="tool-card observe" style="background:rgba(26,20,16,0.05); border-color:rgba(192,98,58,0.25);">
+      <span class="tool-icon">🥽</span>
+      <h3 style="color:var(--deep)">Realidad Aumentada</h3>
+      <p style="color:rgba(26,20,16,0.6)">Superposición de contenido histórico sobre el entorno físico actual, creando experiencias inmersivas únicas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. METODOLOGÍA: 7 FASES -->
+<section class="section" id="metodologia">
+  <div class="section-num observe">03 — Metodología</div>
+  <h2 class="observe">Siete fases<br>replicables</h2>
+  <p class="observe">El modelo Living History se basa en siete fases metodológicas, adaptables a cualquier municipio o institución.</p>
+
+  <div class="steps-container">
+    <div class="steps-line"><div class="steps-line-fill" id="stepsLineFill"></div></div>
+
+    <div class="step observe">
+      <div class="step-dot"></div>
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>Identificación del patrimonio local</h3>
+        <p>Reúne historias, leyendas y personajes relevantes. Implica a escuelas, asociaciones y mayores del lugar para asegurar diversidad de perspectivas.</p>
+      </div>
+    </div>
+    <div class="step observe">
+      <div class="step-dot"></div>
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Recopilación y curación de datos culturales</h3>
+        <p>Clasifica textos, fotos, grabaciones y testimonios orales. La calidad del material de entrada determina la riqueza del resultado final.</p>
+      </div>
+    </div>
+    <div class="step observe">
+      <div class="step-dot"></div>
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Digitalización y estructuración</h3>
+        <p>Convierte los contenidos a formatos digitales —texto, imagen, audio— aplicando estándares de metadatos para su conservación a largo plazo.</p>
+      </div>
+    </div>
+    <div class="step observe">
+      <div class="step-dot"></div>
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3>Entrenamiento de modelos de IA</h3>
+        <p>Usa herramientas accesibles como ChatGPT, DeepAI o Juji.io. No se requieren conocimientos técnicos avanzados para comenzar.</p>
+      </div>
+    </div>
+    <div class="step observe">
+      <div class="step-dot"></div>
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <h3>Diseño de la experiencia interactiva</h3>
+        <p>Define la personalidad del avatar, el tono narrativo y los límites éticos del sistema. La coherencia histórica es fundamental.</p>
+      </div>
+    </div>
+    <div class="step observe">
+      <div class="step-dot"></div>
+      <div class="step-num">06</div>
+      <div class="step-content">
+        <h3>Instalación y difusión local</h3>
+        <p>Implementa rutas con QR, experiencias de realidad aumentada o espacios interactivos en museos, plazas y centros culturales.</p>
+      </div>
+    </div>
+    <div class="step observe">
+      <div class="step-dot"></div>
+      <div class="step-num">07</div>
+      <div class="step-content">
+        <h3>Evaluación y sostenibilidad</h3>
+        <p>Mide impacto educativo, turístico y social. Planifica la continuidad del proyecto más allá de la financiación inicial.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. FORMACIÓN ADULTOS -->
+<section class="section section-teal">
+  <div class="section-num observe">04 — Formación</div>
+  <h2 class="observe">Habilidades digitales<br>para adultos</h2>
+  <div class="two-col">
+    <div>
+      <p class="observe">El proyecto Living History promueve el aprendizaje práctico de la IA entre adultos y docentes. A través de talleres formativos, se enseña a entrenar chatbots, usar herramientas de realidad aumentada y gestionar datos culturales.</p>
+      <p class="observe" style="margin-top:1.5rem">El objetivo es acercar la tecnología a quienes normalmente no la usan, reforzando la confianza digital de los ciudadanos y reduciendo la brecha generacional.</p>
+    </div>
+    <div>
+      <p class="observe">Las formaciones locales realizadas en <strong>Altea con el IES Bellaguarda</strong> son un ejemplo de cómo la IA puede integrarse de manera práctica en la enseñanza, el turismo y la cultura local.</p>
+      <p class="observe" style="margin-top:1.5rem"><strong style="color:var(--gold)">La IA no reemplaza la historia: la amplifica.</strong> Para que la IA aprenda, necesita materiales estructurados: textos claros, cronologías, descripciones y anécdotas en lenguaje inclusivo y neutral.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TRANSFERENCIA + IMPACTO -->
+<section class="section" id="impacto">
+  <div class="section-num observe">05 — Impacto</div>
+  <h2 class="observe">Transferencia<br>& sostenibilidad</h2>
+  <p class="observe">El enfoque de Living History es completamente transferible. El secreto está en adaptar la escala: un pequeño municipio puede empezar con un único avatar o ruta interactiva y crecer progresivamente.</p>
+
+  <div class="stats-grid" style="margin-top:3rem;">
+    <div class="stat-card observe">
+      <span class="stat-num" data-count="3">0</span>
+      <span class="stat-label">Países socios</span>
+    </div>
+    <div class="stat-card observe">
+      <span class="stat-num" data-count="7">0</span>
+      <span class="stat-label">Fases metodológicas</span>
+    </div>
+    <div class="stat-card observe">
+      <span class="stat-num" data-count="100">0</span>
+      <span class="stat-label">% Replicable</span>
+    </div>
+    <div class="stat-card observe">
+      <span class="stat-num">∞</span>
+      <span class="stat-label">Historias por contar</span>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.5rem; margin-top:3rem;">
+    <div class="tool-card observe">
+      <span class="tool-icon">🌾</span>
+      <h3>Zonas rurales</h3>
+      <p>Combate el despoblamiento conectando a las comunidades con su historia viva.</p>
+    </div>
+    <div class="tool-card observe">
+      <span class="tool-icon">🏙️</span>
+      <h3>Ciudades turísticas</h3>
+      <p>Diversifica la oferta cultural y crea experiencias memorables para los visitantes.</p>
+    </div>
+    <div class="tool-card observe">
+      <span class="tool-icon">🎓</span>
+      <h3>Centros educativos</h3>
+      <p>Fomenta la educación digital y patrimonial con proyectos participativos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. CONSEJOS PRÁCTICOS -->
+<section class="section section-light" id="consejos">
+  <div class="section-num observe">06 — Guía práctica</div>
+  <h2 class="observe">Cómo iniciar tu propio<br><em>Living History</em></h2>
+  <ul class="tips-list">
+    <li class="observe">
+      <span class="tip-icon" style="color:var(--terracotta)">①</span>
+      <div><strong>Empieza con un pequeño piloto:</strong> un personaje, una historia, un barrio. No necesitas grandes recursos para dar el primer paso.</div>
+    </li>
+    <li class="observe">
+      <span class="tip-icon" style="color:var(--terracotta)">②</span>
+      <div><strong>Crea un grupo local de apoyo:</strong> combina centro educativo + técnicos + asociaciones culturales para una base sólida y sostenible.</div>
+    </li>
+    <li class="observe">
+      <span class="tip-icon" style="color:var(--terracotta)">③</span>
+      <div><strong>Usa herramientas accesibles:</strong> ChatGPT, Juji.io, DeepAI. Evita desarrollos costosos al inicio; la clave está en el contenido, no en la tecnología.</div>
+    </li>
+    <li class="observe">
+      <span class="tip-icon" style="color:var(--terracotta)">④</span>
+      <div><strong>Documenta todo:</strong> testimonios, fotos, entrevistas. El archivo es tan valioso como el producto digital final.</div>
+    </li>
+    <li class="observe">
+      <span class="tip-icon" style="color:var(--terracotta)">⑤</span>
+      <div><strong>Celebra los resultados con la comunidad:</strong> exposición, paseo guiado, acto público. El impacto social es parte del éxito.</div>
+    </li>
+  </ul>
+</section>
+
+<!-- 7. RECURSOS -->
+<section class="section" id="recursos">
+  <div class="section-num observe">07 — Recursos</div>
+  <h2 class="observe">Herramientas<br>& anexos</h2>
+
+  <div class="resources-grid">
+    <a class="resource-item observe" href="#recursos">
+      <span class="resource-icon">⚖️</span>
+      <div>
+        <h4>Guía ética IA & patrimonio</h4>
+        <p>Principios para el uso responsable de la inteligencia artificial en contextos culturales e históricos.</p>
+      </div>
+    </a>
+    <a class="resource-item observe" href="#recursos">
+      <span class="resource-icon">📋</span>
+      <div>
+        <h4>Plantilla de recogida</h4>
+        <p>Formulario estandarizado para recopilar historias, entrevistas y testimonios orales de la comunidad.</p>
+      </div>
+    </a>
+    <a class="resource-item observe" href="https://www.europeana.eu" target="_blank">
+      <span class="resource-icon">🏛️</span>
+      <div>
+        <h4>Europeana</h4>
+        <p>Banco de datos cultural europeo con millones de recursos digitalizados de museos, archivos y bibliotecas.</p>
+      </div>
+    </a>
+    <a class="resource-item observe" href="https://commons.wikimedia.org" target="_blank">
+      <span class="resource-icon">🌐</span>
+      <div>
+        <h4>Wikimedia Commons</h4>
+        <p>Repositorio de archivos multimedia de libre uso para enriquecer los proyectos de patrimonio digital.</p>
+      </div>
+    </a>
+    <a class="resource-item observe" href="https://erasmus-plus.ec.europa.eu" target="_blank">
+      <span class="resource-icon">⭐</span>
+      <div>
+        <h4>Erasmus+ Portal</h4>
+        <p>Información sobre el proyecto y convocatorias para financiar nuevas iniciativas de patrimonio cultural.</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- CITA FINAL -->
+<section class="quote-section">
+  <blockquote class="observe">
+    "Cada historia local puede transformarse en un diálogo vivo entre pasado y futuro. La inteligencia artificial nos da la voz; la memoria, el alma."
+  </blockquote>
+  <p class="quote-credit">Proyecto Living History: AI-powered Cultural Heritage · Erasmus+</p>
+</section>
+
+<footer>
+  <span>© 2025 Living History · Erasmus+ Project</span>
+  <div class="erasmus-badge">
+    <div class="erasmus-star">★★★★★★★★★★★★</div>
+    Cofinanciado por la Unión Europea
+  </div>
+  <span>Altea · Karditsa · Molfetta</span>
+</footer>
+
+<script>
+  // SCROLL PROGRESS BAR
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progress').style.width = (scrollTop / docHeight * 100) + '%';
+  });
+
+  // INTERSECTION OBSERVER for all .observe elements
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // count-up for stat numbers
+        const num = entry.target.querySelector('[data-count]');
+        if (num && !num.dataset.counted) {
+          num.dataset.counted = true;
+          const target = parseInt(num.dataset.count);
+          let current = 0;
+          const step = Math.ceil(target / 40);
+          const timer = setInterval(() => {
+            current = Math.min(current + step, target);
+            num.textContent = current + (num.dataset.count == '100' ? '%' : '');
+            if (current >= target) clearInterval(timer);
+          }, 40);
+        }
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.observe').forEach(el => observer.observe(el));
+
+  // Add stagger delay to tool-cards, steps, tips, resources
+  document.querySelectorAll('.tool-card, .step, .tips-list li, .resource-item, .stat-card').forEach((el, i) => {
+    const base = parseFloat(getComputedStyle(el).transitionDelay || 0);
+    el.style.transitionDelay = (i * 0.08 + base) + 's';
+  });
+</script>
+</body>
+</html>
